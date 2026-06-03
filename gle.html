@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>Asiapower | Global Workforce Coverage Map</title>
+    <!-- Bootstrap 5.3.8 + Icons + Google Fonts -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- amCharts 5 resources -->
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafe;
+        overflow-x: hidden;
+      }
+      .hero-global {
+        background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+        padding: 70px 0 100px 0;
+        position: relative;
+      }
+      @media (max-width: 992px) {
+        .hero-global {
+          padding: 50px 0 70px 0;
+        }
+      }
+      .left-content {
+        padding-right: 2rem;
+      }
+      .badge-org {
+        background: rgba(10, 37, 64, 0.1);
+        color: #0a2540;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.4px;
+        padding: 6px 16px;
+        border-radius: 40px;
+        display: inline-block;
+        margin-bottom: 24px;
+        backdrop-filter: blur(2px);
+      }
+      .main-heading {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #0a2540;
+        margin-bottom: 1.25rem;
+      }
+      .main-heading span {
+        background: linear-gradient(120deg, #0a2540, #2c5f8a);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .description-text {
+        color: #2c3e50;
+        font-size: 1.05rem;
+        line-height: 1.5;
+        margin-bottom: 1.8rem;
+        font-weight: 400;
+        max-width: 95%;
+      }
+      .feature-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.8rem;
+        margin: 2rem 0 2rem 0;
+      }
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .feature-icon {
+        background: #0a2540;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.3rem;
+        box-shadow: 0 10px 18px rgba(10, 37, 64, 0.12);
+      }
+      .feature-text {
+        font-weight: 600;
+        color: #1f2a44;
+        font-size: 1rem;
+        letter-spacing: -0.2px;
+      }
+      .btn-quote {
+        background: #0a2540;
+        border: none;
+        padding: 14px 38px;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 50px;
+        transition: all 0.25s ease;
+        box-shadow: 0 12px 20px -10px rgba(10, 37, 64, 0.35);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn-quote:hover {
+        background: #1e4268;
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px -12px rgba(10, 37, 64, 0.45);
+        color: white;
+      }
+      .globe-wrapper {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      #chartdiv {
+        width: 100%;
+        height: 550px;
+        max-width: 650px;
+        margin: 0 auto;
+        border-radius: 28px;
+        background: transparent;
+        filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.15));
+      }
+      @media (max-width: 768px) {
+        #chartdiv {
+          height: 420px;
+          max-width: 100%;
+        }
+        .main-heading {
+          font-size: 2.4rem;
+        }
+        .left-content {
+          padding-right: 0;
+          margin-bottom: 40px;
+        }
+      }
+      @keyframes subtleFloat {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+      .globe-wrapper {
+        animation: subtleFloat 6s ease-in-out infinite;
+      }
+      .footer-note {
+        background: #ffffff;
+        border-top: 1px solid rgba(10, 37, 64, 0.08);
+        padding: 18px 0;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #5b6e8c;
+      }
+      /* Tooltip custom style */
+      .am5-map-point-tooltip {
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero-global">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <!-- LEFT COLUMN: Text Content & Features -->
+          <div class="col-lg-6">
+            <div class="left-content">
+              <div class="badge-org">
+                <i class="bi bi-globe-americas me-1"></i> Reliable Foreign
+                Worker Recruitment Specialists
+              </div>
+              <h1 class="main-heading">
+                Transforming the <span>World of Manpower</span>
+              </h1>
+              <p class="description-text">
+                Foreign Workers Agency is a trusted government-recognized
+                overseas recruitment and workforce solutions provider,
+                specializing in the placement of skilled, semi-skilled, and
+                unskilled workers across international markets. With a strong
+                network of recruitment partners and modern operational offices,
+                we connect employers with qualified foreign workers from
+                Bangladesh, India, Nepal, Sri Lanka, Indonesia, the Philippines,
+                and other key labor-supplying countries. We help businesses
+                efficiently recruit international talent by providing end-to-end
+                manpower supply services, including candidate sourcing,
+                screening, documentation, visa processing, deployment, and
+                workforce management. Our commitment to quality, compliance, and
+                client satisfaction makes us a reliable partner for
+                organizations seeking dependable foreign workforce solutions
+                worldwide.
+              </p>
+
+              <div class="feature-grid">
+                <div class="feature-item">
+                  <div class="feature-icon">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <div class="feature-text">Dedicated Recruiting Teams</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">
+                    <i class="bi bi-search-heart"></i>
+                  </div>
+                  <div class="feature-text">Executive Search</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="bi bi-database"></i></div>
+                  <div class="feature-text">Data Sourcing</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                  </div>
+                  <div class="feature-text">Reduced Time-to-fill</div>
+                </div>
+              </div>
+
+              <a href="#" class="btn btn-quote" id="requestQuoteBtn">
+                <i class="bi bi-envelope-paper-fill"></i> Request a Quote
+              </a>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Globe with red flashing dots in ALL countries -->
+          <div class="col-lg-6">
+            <div class="globe-wrapper">
+              <div id="chartdiv"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        // Ensure the globe initializes after DOM ready
+        document.addEventListener("DOMContentLoaded", function () {
+          // Create root element for am5 chart
+          const root = am5.Root.new("chartdiv");
+
+          // Apply Animated theme
+          root.setThemes([am5themes_Animated.new(root)]);
+
+          // Create map chart with orthographic projection (spinning globe)
+          const chart = root.container.children.push(
+            am5map.MapChart.new(root, {
+              panX: "rotateX",
+              panY: "rotateY",
+              projection: am5map.geoOrthographic(),
+              paddingBottom: 20,
+              paddingTop: 20,
+              paddingLeft: 20,
+              paddingRight: 20,
+            }),
+          );
+
+          // ----- MAIN POLYGON SERIES (countries) with #0A2540 color -----
+          const polygonSeries = chart.series.push(
+            am5map.MapPolygonSeries.new(root, {
+              geoJSON: am5geodata_worldLow,
+              fill: am5.color(0x0a2540), // default land color
+              stroke: am5.color(0x2c5f8a),
+              strokeWidth: 0.6,
+            }),
+          );
+
+          // Customize each country polygon: fill = #0A2540 (dark navy)
+          const polygonTemplate = polygonSeries.mapPolygons.template;
+          polygonTemplate.setAll({
+            tooltipText: "{name}",
+            toggleKey: "active",
+            interactive: true,
+            fill: am5.color(0x0a2540), // REQUIRED color #0A2540 for all land
+            stroke: am5.color(0x3a6a8f),
+            strokeWidth: 0.7,
+            fillOpacity: 0.96,
+          });
+
+          // Hover effect: lighter navy / steel blue
+          polygonTemplate.states.create("hover", {
+            fill: am5.color(0x2c5f8a),
+            stroke: am5.color(0xffffff),
+            strokeWidth: 0.9,
+          });
+
+          polygonTemplate.states.create("active", {
+            fill: am5.color(0x1e4d6f),
+          });
+
+          // ----- OCEAN BACKGROUND (deep elegant tone) -----
+          const backgroundSeries = chart.series.push(
+            am5map.MapPolygonSeries.new(root, {}),
+          );
+          backgroundSeries.mapPolygons.template.setAll({
+            fill: am5.color(0x0f2b3f),
+            fillOpacity: 0.7,
+            strokeOpacity: 0,
+            interactive: false,
+          });
+          backgroundSeries.data.push({
+            geometry: am5map.getGeoRectangle(90, 180, -90, -180),
+          });
+
+          // ----- GRATICULE LINES (latitude/longitude) for style -----
+          const graticuleSeries = chart.series.push(
+            am5map.GraticuleSeries.new(root, {}),
+          );
+          graticuleSeries.mapLines.template.setAll({
+            strokeOpacity: 0.2,
+            stroke: am5.color(0xaac9e4),
+            strokeWidth: 0.7,
+          });
+
+          // ----- INFINITE ROTATION ANIMATION (globe spinning) -----
+          chart.animate({
+            key: "rotationX",
+            from: 0,
+            to: 360,
+            duration: 28000,
+            loops: Infinity,
+            easing: am5.ease.linear,
+          });
+
+          // Smooth initial appear animation
+          chart.appear(1000, 100);
+
+          // ===========================================================
+          // RED FLASHING DOTS ON EVERY COUNTRY IN THE WORLD
+          // We will extract all country center coordinates from the geoJSON data
+          // and place a pulsing red dot on each country to represent global reach.
+          // ===========================================================
+
+          // Step 1: Get all countries data from worldLow geoJSON
+          const geoData = am5geodata_worldLow;
+          const countriesFeatures = geoData.features;
+
+          // Prepare array to store {name, lat, lon} for each country
+          const allCountriesCoords = [];
+
+          // Helper: compute approximate centroid from polygon geometry
+          function getCentroidFromGeometry(geometry) {
+            // For MapPolygonSeries, we can use am5map.getGeoCentroid? But we'll implement simple average of coordinates.
+            // For simplicity and reliability, we extract the first polygon ring average.
+            if (geometry.type === "Polygon") {
+              const coordinates = geometry.coordinates[0]; // outer ring
+              let sumLat = 0,
+                sumLon = 0;
+              for (let i = 0; i < coordinates.length; i++) {
+                const lon = coordinates[i][0];
+                const lat = coordinates[i][1];
+                sumLat += lat;
+                sumLon += lon;
+              }
+              const avgLat = sumLat / coordinates.length;
+              const avgLon = sumLon / coordinates.length;
+              return { lat: avgLat, lon: avgLon };
+            } else if (geometry.type === "MultiPolygon") {
+              // For multi-polygon, take the largest polygon or average first
+              let totalPoints = 0;
+              let sumLat = 0,
+                sumLon = 0;
+              for (let p = 0; p < geometry.coordinates.length; p++) {
+                const polygon = geometry.coordinates[p][0];
+                for (let i = 0; i < polygon.length; i++) {
+                  const lon = polygon[i][0];
+                  const lat = polygon[i][1];
+                  sumLat += lat;
+                  sumLon += lon;
+                  totalPoints++;
+                }
+              }
+              if (totalPoints === 0) return { lat: 0, lon: 0 };
+              return { lat: sumLat / totalPoints, lon: sumLon / totalPoints };
+            }
+            return { lat: 0, lon: 0 };
+          }
+
+          // Iterate over all countries and compute centroid
+          for (let i = 0; i < countriesFeatures.length; i++) {
+            const feature = countriesFeatures[i];
+            const countryName = feature.properties.name;
+            const geometry = feature.geometry;
+            if (
+              geometry &&
+              (geometry.type === "Polygon" || geometry.type === "MultiPolygon")
+            ) {
+              const centroid = getCentroidFromGeometry(geometry);
+              // Filter out unrealistic Antarctica or weird out-of-bounds
+              if (
+                centroid.lat > -85 &&
+                centroid.lat < 85 &&
+                centroid.lon > -180 &&
+                centroid.lon < 180
+              ) {
+                allCountriesCoords.push({
+                  name: countryName,
+                  lat: centroid.lat,
+                  lon: centroid.lon,
+                });
+              }
+            }
+          }
+
+          // Also ensure that we include key office locations manually (they are already covered by countries)
+          // but we want extra emphasis: we'll also include specific major cities to reflect the company's footprint.
+          const extraKeyLocations = [
+            { name: "Mumbai, India", lat: 19.076, lon: 72.8777 },
+            { name: "Chennai, India", lat: 13.0827, lon: 80.2707 },
+            { name: "Delhi, India", lat: 28.6139, lon: 77.209 },
+            { name: "Kochi, India", lat: 9.9312, lon: 76.2673 },
+            { name: "Vadodara, India", lat: 22.3072, lon: 73.1812 },
+            { name: "Dhaka, Bangladesh", lat: 23.8103, lon: 90.4125 },
+            { name: "Kathmandu, Nepal", lat: 27.7172, lon: 85.324 },
+            { name: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612 },
+            { name: "Jakarta, Indonesia", lat: -6.2088, lon: 106.8456 },
+            { name: "Manila, Philippines", lat: 14.5995, lon: 120.9842 },
+          ];
+
+          // Merge all countries + extra key cities (avoid duplicates by name? not necessary, they add redundancy but fine)
+          // To have red dots on EVERY country AND also specific offices, we combine.
+          // However, we want the dots not to be too overcrowded but it's a stunning effect.
+          let finalPoints = [...allCountriesCoords];
+          // Append extra locations (some may overlap same country but adds visual density)
+          for (let loc of extraKeyLocations) {
+            finalPoints.push(loc);
+          }
+
+          // Optional: Remove possible duplicates based on exact lat/lon or name? fine.
+          console.log(
+            `Placing ${finalPoints.length} red flashing dots across the globe (every country + key offices).`,
+          );
+
+          // ----- CREATE POINT SERIES FOR RED FLASHING DOTS ON ALL COUNTRIES -----
+          const pointSeries = chart.series.push(
+            am5map.MapPointSeries.new(root, {
+              latitudeField: "lat",
+              longitudeField: "lon",
+            }),
+          );
+
+          // Custom bullet: create a pulsing red beacon (flashing effect) for each marker
+          // Each point will have an inner red circle + outer expanding halo to mimic "red flash"
+          pointSeries.bullets.push(function (root, series, dataItem) {
+            const container = am5.Container.new(root, {
+              cursorOverStyle: "pointer",
+              interactive: true,
+            });
+
+            // Inner core red dot
+            const innerCircle = am5.Circle.new(root, {
+              radius: 4.5,
+              fill: am5.color(0xe63434),
+              stroke: am5.color(0xffaaaa),
+              strokeWidth: 1.2,
+              tooltipText: dataItem.dataContext["name"],
+              interactive: true,
+            });
+
+            // Outer halo (pulsing for flash effect)
+            const halo = am5.Circle.new(root, {
+              radius: 7,
+              fill: am5.color(0xff4d4d),
+              fillOpacity: 0.55,
+              strokeOpacity: 0,
+            });
+
+            container.children.push(halo);
+            container.children.push(innerCircle);
+
+            // --- FLASHING / PULSING ANIMATIONS (red blinking effect) ---
+            // Halo pulse: expand radius and fade out, then repeat
+            function animateHalo() {
+              halo.animate({
+                key: "radius",
+                from: 5,
+                to: 14,
+                duration: 1100,
+                loops: Infinity,
+                easing: am5.ease.sinOut,
+              });
+              halo.animate({
+                key: "fillOpacity",
+                from: 0.65,
+                to: 0,
+                duration: 1100,
+                loops: Infinity,
+                easing: am5.ease.sinOut,
+              });
+            }
+
+            // Inner circle gentle pulsing (size variation + slight color shift to add "flash" intensity)
+            function animateInner() {
+              innerCircle.animate({
+                key: "radius",
+                from: 3.5,
+                to: 6,
+                duration: 850,
+                loops: Infinity,
+                easing: am5.ease.sinInOut,
+                yoyo: true,
+              });
+              innerCircle.animate({
+                key: "fill",
+                from: am5.color(0xe63434),
+                to: am5.color(0xff6666),
+                duration: 700,
+                loops: Infinity,
+                easing: am5.ease.sinInOut,
+                yoyo: true,
+              });
+            }
+
+            // Stagger start times to avoid uniform blinking - more organic
+            const randomDelay = Math.random() * 400;
+            setTimeout(() => {
+              animateHalo();
+              animateInner();
+            }, randomDelay);
+
+            // Optional: add a tiny white glow effect
+            innerCircle.set("shadowBlur", 6);
+            innerCircle.set("shadowColor", am5.color(0xff3333));
+
+            return am5.Bullet.new(root, {
+              sprite: container,
+            });
+          });
+
+          // Assign data to pointSeries (every country + key offices)
+          pointSeries.data.setAll(
+            finalPoints.map((p) => ({
+              name: p.name,
+              lat: p.lat,
+              lon: p.lon,
+            })),
+          );
+
+          // Since we want tooltip to show country/city name on hover, ensure it's enabled
+          pointSeries.bullets.template.set("tooltipText", "{name}");
+
+          // Also, to improve performance and avoid overlapping markers being too dense in small countries,
+          // but for visual "red flash across all countries", it's extremely impactful.
+          // For extremely small countries, the dot is visible; our centroids work nicely.
+
+          // Additional optional: if some centroids are inaccurate (like Russia huge), it's fine. The globe will show red dots across entire world.
+
+          // ========== ENSURE GLOBE INTERACTIVITY & CLEAN STYLES ==========
+          // Add a subtle glowing background to the globe container? Not necessary but looks premium.
+
+          // Disable logo if needed? I'll keep as is for attribution.
+
+          // Minor adjust: reorder series to have points on top of polygons.
+          chart.series.moveValue(pointSeries, polygonSeries); // points on top
+
+          // provide tooltip for points and polygons both.
+
+          // Also add a small rotation on user drag? but not required.
+
+          // For large number of points we want to ensure animation performance fine.
+          // Over 200 points ~ smooth.
+          console.log(
+            "Global reach map ready: every country has a flashing red dot.",
+          );
+
+          // Touchup: additional light bloom effect via CSS filter on globe wrapper? not needed.
+
+          // Resize handling: amCharts responsive root handles resize.
+        });
+
+        // Button interaction for "Request a Quote"
+        const quoteBtn = document.getElementById("requestQuoteBtn");
+        if (quoteBtn) {
+          quoteBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            alert(
+              "🌏 Thank you for reaching out! Our global manpower specialists will contact you with a tailored quote for workforce solutions across continents.",
+            );
+          });
+        }
+      })();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
